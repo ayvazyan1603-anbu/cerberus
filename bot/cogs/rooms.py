@@ -233,3 +233,20 @@ class PrivateRoomsCog(commands.Cog):
                     await channel.delete(reason="Очистка пустой приватной комнаты при запуске")
                 except discord.HTTPException:
                     pass
+
+    async def refresh_panels(self) -> None:
+        """Обновляет существующие сообщения панелей (цвет embed и эмодзи)."""
+        embed = build_control_embed(self.emojis)
+        view = ControlPanelView(self.db, self.emojis)
+        for cfg in await self.db.list_guild_configs():
+            guild = self.bot.get_guild(cfg.guild_id)
+            if guild is None:
+                continue
+            channel = guild.get_channel(cfg.panel_channel_id)
+            if not isinstance(channel, discord.TextChannel):
+                continue
+            try:
+                msg = await channel.fetch_message(cfg.panel_message_id)
+                await msg.edit(embed=embed, view=view)
+            except discord.HTTPException:
+                pass

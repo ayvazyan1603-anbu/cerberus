@@ -60,6 +60,14 @@ class Database:
             )
             """
         )
+        await self._conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS emoji_hashes (
+                name TEXT PRIMARY KEY,
+                sha256 TEXT NOT NULL
+            )
+            """
+        )
         await self._conn.commit()
 
     async def close(self) -> None:
@@ -184,3 +192,31 @@ class Database:
         )
         await self.conn.commit()
         return cursor.rowcount > 0
+
+    async def list_guild_configs(self) -> list[GuildConfig]:
+        async with self.conn.execute(
+            """
+            SELECT guild_id, category_id, panel_channel_id, panel_message_id, creator_channel_id
+            FROM guild_configs
+            """
+        ) as cursor:
+            rows = await cursor.fetchall()
+        return [GuildConfig(*row) for row in rows]
+
+    async def get_emoji_hash(self, name: str) -> str | None:
+        async with self.conn.execute(
+            "SELECT sha256 FROM emoji_hashes WHERE name = ?",
+            (name,),
+        ) as cursor:
+            row = await cursor.fetchone()
+        return str(row[0]) if row else None
+
+    async def set_emoji_hash(self, name: str, sha256: str) -> None:
+        await self.conn.execute(
+            """
+            INSERT INTO emoji_hashes (name, sha256) VALUES (?, ?)
+            ON CONFLICT(name) DO UPDATE SET sha256 = excluded.sha256
+            """,
+            (name, sha256),
+        )
+        await self.conn.commit()

@@ -4,7 +4,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 EMOJI_DIR = BASE_DIR / "assets" / "emojis"
 DB_PATH = BASE_DIR / "database.db"
 
-EMBED_COLOR = 0x2ECC71  # Зелёная полоска embed в тон эмодзи
+EMBED_COLOR = 0x00CEC9  # Бирюзовая полоска embed в тон эмодзи
 
 EMOJI_KEYS = (
     "limit",

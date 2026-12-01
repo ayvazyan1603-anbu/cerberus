@@ -31,7 +31,7 @@ class PrivateRoomsBot(commands.Bot):
 
     async def setup_hook(self) -> None:
         await self.db.connect()
-        await self.emoji_store.sync(self)
+        await self.emoji_store.sync(self, self.db)
         await self.add_cog(PrivateRoomsCog(self, self.db, self.emoji_store))
         self.add_view(ControlPanelView(self.db, self.emoji_store))
         await self.tree.sync()
@@ -42,6 +42,7 @@ class PrivateRoomsBot(commands.Bot):
             cog = self.get_cog("PrivateRoomsCog")
             if isinstance(cog, PrivateRoomsCog):
                 await cog.cleanup_stale_rooms()
+                await cog.refresh_panels()
         log.info("Бот запущен как %s (ID: %s)", self.user, self.user.id if self.user else "?")
 
     async def close(self) -> None:
